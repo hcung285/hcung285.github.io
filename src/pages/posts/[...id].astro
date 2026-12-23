@@ -1,0 +1,37 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/posts';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, description, date, updated, tags, lang } = post.data;
+const { Content } = await render(post);
+const long = new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base title={title} description={description} lang={lang} type="article">
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <p class="meta">
+        <time datetime={iso(date)}>{long.format(date)}</time>
+        {updated && (
+          <span>{lang === 'vi' ? 'Cập nhật' : 'Updated'}{' '}<time datetime={iso(updated)}>{long.format(updated)}</time></span>
+        )}
+        {tags.map((tag) => <a href={url(`/tags/${tag}/`)}>#{tag}</a>)}
+      </p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+
+<style>
+  header { margin-bottom: 2.5rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 1rem 0 0; color: var(--muted); }
+</style>
