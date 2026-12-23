@@ -5,6 +5,7 @@ import '@fontsource-variable/literata/wght-italic.css';
 import '../styles/global.css';
 import { SITE } from '../site.config';
 import { url } from '../lib/url';
+import { getNotes } from '../lib/notes';
 
 interface Props {
   title?: string;
@@ -18,6 +19,8 @@ const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [
   { href: url('/'), label: 'Posts' },
+  // Hidden until at least one note is published.
+  ...((await getNotes()).length ? [{ href: url('/notes/'), label: 'Notes' }] : []),
   { href: url('/about/'), label: 'About' },
 ];
 ---

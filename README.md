@@ -22,6 +22,23 @@ Your text here.
 Put images beside the post and link to them relatively: `![Alt text](./photo.jpg)`.
 Link to another post with `[title](../other-post/)`.
 
+## Write a study note
+
+Notes are grouped into series. Add a numbered file to a folder in `src/content/notes/`:
+
+```markdown
+---
+title: Phân cực ánh sáng
+description: One sentence about the note.
+series: Vật lý đại cương 2     # same text for every note in the series
+order: 7                       # position in the series
+date: 2026-12-31
+draft: true                    # remove this line to publish
+---
+```
+
+Posts and notes both support formulas: `$E = mc^2$` in a line, or `$$` on its own line above and below for a display formula. Use `\mu`, not `\micro`.
+
 ## Make it yours
 
 - Name, tagline and description: `src/site.config.ts`

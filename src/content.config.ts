@@ -15,4 +15,19 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+// One folder per series, one numbered file per note: notes/physics-2/01-topic.md
+const notes = defineCollection({
+  loader: glob({ base: './src/content/notes', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    series: z.string(),
+    order: z.number(),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    lang: z.enum(['en', 'vi']).default('vi'),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, notes };

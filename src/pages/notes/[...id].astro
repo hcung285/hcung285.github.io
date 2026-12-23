@@ -1,0 +1,51 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNotes } from '../../lib/notes';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => {
+    const series = notes.filter((other) => other.data.series === note.data.series);
+    const i = series.indexOf(note);
+    return { params: { id: note.id }, props: { note, prev: series[i - 1], next: series[i + 1] } };
+  });
+}
+
+const { note, prev, next } = Astro.props;
+const { title, description, series, date, updated, lang, draft } = note.data;
+const { Content } = await render(note);
+const vi = lang === 'vi';
+const long = new Intl.DateTimeFormat(vi ? 'vi-VN' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base title={title} description={description} lang={lang} type="article">
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <p class="meta">
+        <a href={url('/notes/')}>{series}</a>
+        <time datetime={iso(date)}>{long.format(date)}</time>
+        {updated && <span>{vi ? 'Cập nhật' : 'Updated'}{' '}<time datetime={iso(updated)}>{long.format(updated)}</time></span>}
+        {draft && <strong>{vi ? 'Bản nháp' : 'Draft'}</strong>}
+      </p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+  {(prev || next) && (
+    <nav aria-label={vi ? 'Bài trong loạt ghi chú' : 'Notes in this series'}>
+      {prev && <a href={url(`/notes/${prev.id}/`)} rel="prev">{vi ? 'Bài trước' : 'Previous'}: {prev.data.title}</a>}
+      {next && <a href={url(`/notes/${next.id}/`)} rel="next">{vi ? 'Bài sau' : 'Next'}: {next.data.title}</a>}
+    </nav>
+  )}
+</Base>
+
+<style>
+  header { margin-bottom: 2.5rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 1rem 0 0; color: var(--muted); }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  [rel='next'] { margin-left: auto; }
+</style>
